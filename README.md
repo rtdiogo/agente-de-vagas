@@ -1,80 +1,184 @@
-# Agente de vagas
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/imagens/abertura-escura.png">
+    <img src="docs/imagens/abertura-clara.png" alt="Agente de vagas. Lê o seu currículo, procura em vários sites e marca as vagas que valem o seu tempo." width="100%">
+  </picture>
+</p>
 
-Um agente que lê o seu currículo, pergunta o que você procura, busca vagas em vários sites e entrega uma planilha com as melhores primeiro. Se quiser, ele avisa no Telegram quando surge uma vaga muito boa.
+<p align="center">
+  <a href="https://github.com/rtdiogo/agente-de-vagas/actions/workflows/testes.yml"><img src="https://github.com/rtdiogo/agente-de-vagas/actions/workflows/testes.yml/badge.svg" alt="Situação dos testes"></a>
+  <img src="https://img.shields.io/badge/Python-3.10%2B-1F3A4D" alt="Python 3.10 ou mais novo">
+  <img src="https://img.shields.io/badge/Windows%20%7C%20Mac%20%7C%20Linux-1F3A4D" alt="Funciona em Windows, Mac e Linux">
+</p>
 
-Serve para qualquer área: na primeira vez, o Claude faz uma entrevista e monta a busca para você. Foi feito para quem mora no Brasil.
+<p align="center">
+  <a href="#como-funciona">Como funciona</a> &nbsp;|&nbsp;
+  <a href="#como-começar">Como começar</a> &nbsp;|&nbsp;
+  <a href="#como-a-nota-é-calculada">A nota</a> &nbsp;|&nbsp;
+  <a href="#onde-ele-busca">Onde busca</a> &nbsp;|&nbsp;
+  <a href="#privacidade">Privacidade</a> &nbsp;|&nbsp;
+  <a href="#perguntas-comuns">Perguntas</a>
+</p>
 
-## O que você precisa
+Procurar emprego é abrir vários sites, todo dia, e ler dezenas de anúncios que não servem. Este agente faz essa parte por você, dentro do [Claude Code](https://claude.com/claude-code).
 
-- [Claude Code](https://claude.com/claude-code), no aplicativo do Claude ou no terminal
-- [Python](https://www.python.org/downloads/) 3.10 ou mais novo
-- O seu currículo em PDF ou Word, ou o texto dele
+Ele serve para **qualquer área**: na primeira vez, o Claude conversa com você, lê o seu currículo e monta a busca. Foi feito para quem mora no Brasil.
+
+## O que você recebe
+
+**Uma planilha com as melhores vagas primeiro.** Cada vaga vem com nota de 0 a 100, link, motivo e o que pode atrapalhar. As colunas amarelas são suas: o agente não apaga o que você anotar.
+
+<p align="center">
+  <img src="docs/imagens/planilha.png" alt="Planilha com seis vagas de enfermagem, da nota 96 à mais baixa, com prioridade, andamento, anotações, ressalva e salário" width="100%">
+  <br><sub>Algumas colunas da planilha, com vagas e empresas inventadas.</sub>
+</p>
+
+**Um aviso no Telegram quando surge uma vaga muito boa.** É opcional. A partir de 85 pontos, ela chega com destaque e fica fixada na conversa.
+
+<p align="center">
+  <img src="docs/imagens/alerta.png" alt="Mensagem no Telegram: vaga excepcional, 96 pontos, Enfermeiro(a) de UTI Adulto, em Recife, com salário e motivo" width="420">
+</p>
+
+## Como funciona
+
+```mermaid
+flowchart TD
+    A["<b>Conversa</b><br/>currículo, ramo, cargos, cidades e salário"] --> B["<b>Seu perfil</b><br/>guardado no seu computador"]
+    B --> C["<b>Busca</b><br/>vários sites de uma vez"]
+    C --> D["<b>Limpeza</b><br/>tira repetidas, vencidas e de outra área"]
+    D --> E["<b>Nota</b><br/>0 a 100, conforme o que você quer"]
+    E --> F["<b>Planilha</b><br/>todas as vagas que servem"]
+    E --> G["<b>Telegram</b><br/>só as de 75 pontos ou mais"]
+    F -. "você diz de quais gostou" .-> B
+```
+
+1. **Conversa.** O Claude pergunta uma coisa de cada vez e confirma o que entendeu do seu currículo.
+2. **Busca.** O agente monta as palavras de busca para cada site, com os seus cargos e as suas cidades.
+3. **Limpeza.** O que não serve vai para uma aba separada, com o motivo, para você conferir.
+4. **Nota.** Cada anúncio é comparado com o que você sabe, onde quer trabalhar e quanto quer ganhar.
+5. **Empresas.** O Claude pesquisa a reputação das empresas mais promissoras e guarda as fontes.
+6. **Ajuste.** Você diz se se candidataria às primeiras vagas, e a nota passa a refletir o seu gosto.
 
 ## Como começar
 
-1. Baixe o projeto: botão verde **Code**, depois **Download ZIP**, e extraia numa pasta. Ou use `git clone`.
-2. Abra essa pasta no Claude Code.
-3. Escreva **configurar**.
+Você precisa do [Claude Code](https://claude.com/claude-code), no aplicativo ou no terminal, do [Python](https://www.python.org/downloads/) 3.10 ou mais novo e do seu currículo.
+
+1. **Baixe o projeto.** Clique no botão verde **Code**, depois em **Download ZIP**, e extraia numa pasta.
+2. **Abra essa pasta** no Claude Code.
+3. **Escreva `configurar`** e responda às perguntas.
 
 O Claude vai perguntar:
 
-1. **O seu currículo**, e se entendeu certo o que você sabe fazer
-2. **O ramo de trabalho**: continuar no mesmo, mudar ou os dois
-3. **Quais vagas**: cargos que servem, cargos que não servem e o nível
-4. **Tipos de vaga**: home office, híbrido ou presencial, cidades, CLT ou PJ, vagas de fora
-5. **Salário mínimo** e que tipo de empresa você procura
-6. **O que costuma ser pedido e você não tem**, para não receber vaga impossível
+| Assunto | Exemplo do que ele quer saber |
+|---|---|
+| **Currículo** | O arquivo em PDF ou Word, ou o texto. "Falta algo que não está nele?" |
+| **Ramo de trabalho** | Continuar no mesmo, mudar ou os dois? |
+| **Quais vagas** | Cargos que servem, cargos que não servem e o nível |
+| **Tipos de vaga** | Home office ou presencial, cidades, CLT ou PJ, vagas de fora do Brasil |
+| **Salário e empresa** | O mínimo que aceita e o tipo de empresa que procura |
+| **O que falta** | "As vagas costumam pedir CNH. Você tem?" |
 
-Depois ele faz a primeira busca, mostra 10 vagas e pergunta se você se candidataria. Com as respostas, acerta a nota.
+No fim, ele faz a primeira busca, mostra 10 vagas e ajusta a nota com a sua opinião.
 
-## No dia a dia
+### No dia a dia
 
 | Escreva para o Claude | O que acontece |
 |---|---|
-| busque vagas | Uma rodada completa, de 2 a 10 minutos |
-| quero mudar o que busco | Refaz só a parte da entrevista que mudou |
-| agende para as 8h e as 18h | Busca sozinho, com o computador ligado e o Claude aberto |
-| quero avisos no Telegram | Explica como criar o bot e ligar |
+| `busque vagas` | Uma busca completa, de 2 a 10 minutos |
+| `quero mudar o que busco` | Refaz só a parte da conversa que mudou |
+| `agende para as 8h e as 18h` | Busca sozinho, com o computador ligado e o Claude aberto |
+| `quero avisos no Telegram` | Explica como criar o bot e ligar |
 
-O resultado fica em `VAGAS.xlsx`, na pasta do projeto. Anote o que quiser nas colunas amarelas: o agente não apaga.
-
-## Como a nota funciona
+## Como a nota é calculada
 
 | Parte | Pontos | O que olha |
-|---|---|---|
-| Aderência | 35 | Requisitos que você tem, área e nível |
-| Empresa | 25 | Prêmios de bom empregador, porte, sinais de crise e afinidade com o que você quer |
-| Carreira | 15 | Plano de carreira, treinamento, estabilidade |
-| Local | 10 | Home office e cidades, na sua ordem |
-| Benefícios | 8 | Saúde, alimentação, lucros e outros |
-| Salário | 7 | Comparado ao seu piso. Se não for informado, sai da conta |
+|---|:---:|---|
+| **Aderência** | 35 | Requisitos que você tem, área e nível |
+| **Empresa** | 25 | Prêmios de bom empregador, porte, sinais de crise e afinidade com o que você quer |
+| **Carreira** | 15 | Plano de carreira, treinamento e estabilidade |
+| **Local** | 10 | Home office e cidades, na sua ordem |
+| **Benefícios** | 8 | Saúde, alimentação, participação nos lucros e outros |
+| **Salário** | 7 | Comparado ao seu mínimo. Se não for informado, sai da conta |
 
-**Alta** é 75 ou mais, **média** é 60 a 74, **baixa** é menos de 60. A partir de **85**, a vaga é excepcional e chega com destaque no Telegram. Requisito decisivo que falta, salário abaixo do piso ou cidade fora da lista viram ressalva e seguram a nota.
+| Nota | Prioridade |
+|:---:|---|
+| 85 ou mais | Excepcional, com destaque no Telegram |
+| 75 a 84 | Alta |
+| 60 a 74 | Média |
+| Menos de 60 | Baixa |
 
-No começo quase nada passa de 70, porque nenhuma empresa foi checada ainda. O Claude checa algumas a cada rodada, e as notas sobem.
+Requisito decisivo que falta, salário abaixo do mínimo ou cidade fora da sua lista viram **ressalva** e impedem a vaga de chegar à prioridade alta.
+
+> **As notas começam baixas.** No começo, quase nada passa de 70, porque nenhuma empresa foi checada. O Claude checa algumas a cada busca, e as notas sobem.
 
 ## Onde ele busca
 
-- **Brasil:** Gupy, Sólides, freehire (que reúne outros sites) e Indeed, este só com o conector do Indeed ligado no Claude
-- **De fora, se você quiser:** Himalayas, Jobgether, Workable, Jobicy, We Work Remotely, GetOnBoard, HireLATAM e Solvo Global
-- **Páginas de empresas:** Amazon e as que usam o Greenhouse
+| Onde | Sites |
+|---|---|
+| **Brasil** | Gupy, Sólides, freehire (que reúne outros sites) e Indeed* |
+| **Fora do Brasil**, se você quiser | Himalayas, Jobgether, Workable, Jobicy, We Work Remotely, GetOnBoard, HireLATAM e Solvo Global |
+| **Páginas de empresas** | Amazon e as que usam o Greenhouse |
 
-O uso é pessoal: poucas buscas por dia, sem republicar os anúncios. Os sites mudam, e às vezes um deles para de responder. O agente avisa e segue com os outros.
+\* Só com o conector do Indeed ligado no Claude.
+
+O uso é pessoal: poucas buscas por dia, sem republicar anúncios. Às vezes um site para de responder; o agente avisa e segue com os outros.
+
+## O que ele não faz
+
+- **Não se candidata** nem escreve para empresas. Quem decide e envia é você.
+- **Não entra** nas suas contas dos sites de vagas.
+- **Não esconde** o que descartou. Fica na aba "Fora da lista", com o motivo.
+- **Não substitui a leitura do anúncio.** A nota ajuda a escolher o que ler primeiro, e a reputação das empresas vem de pesquisa na web, que pode estar incompleta.
 
 ## Privacidade
 
-- Currículo, perfil, planilha e anotações ficam no seu computador, e o `.gitignore` impede que vão para o Git. O Claude lê o currículo para montar o perfil, como qualquer arquivo que você abre com ele.
-- Aos sites vão só as palavras da busca, como cargo e cidade.
-- A chave do Telegram fica fora do projeto. No Windows ela é criptografada; no Mac e no Linux, só o seu usuário lê o arquivo.
-- O agente não se candidata nem escreve para empresas. Quem decide e envia é você.
+- **No seu computador:** perfil, planilha e anotações. O `.gitignore` impede que esses arquivos, e o currículo em PDF ou Word, vão para o Git.
+- **Para o Claude:** o currículo, o perfil e as suas respostas, como em qualquer conversa com ele.
+- **Para os sites de vagas:** só as palavras da busca, como cargo e cidade.
+- **Chave do Telegram:** fica fora do projeto. No Windows ela é criptografada; no Mac e no Linux, só o seu usuário lê o arquivo.
 
-## Limites
+## Perguntas comuns
 
-- A nota é uma ajuda para escolher o que ler primeiro. Leia o anúncio antes de se candidatar.
-- O agente só reconhece os requisitos que estão no seu perfil. Se uma vaga ruim aparecer no topo, diga ao Claude o motivo e ele ajusta.
-- Reputação de empresa vem de pesquisa na web e pode estar incompleta ou desatualizada.
+<details>
+<summary><b>Preciso saber programar?</b></summary>
+<br>
+
+Não. Você conversa com o Claude em português. Ele roda os programas e explica o que fez.
+</details>
+
+<details>
+<summary><b>É de graça?</b></summary>
+<br>
+
+O agente é. O Claude Code precisa de uma conta com acesso a ele, e cada busca usa uma parte do limite do seu plano.
+</details>
+
+<details>
+<summary><b>Quero mudar de área. Funciona?</b></summary>
+<br>
+
+Sim. Conte isso na conversa inicial. Dá para buscar em mais de uma área ao mesmo tempo, com um peso e um nível para cada uma. Cada área ganha a sua aba na planilha.
+</details>
+
+<details>
+<summary><b>Apareceu uma vaga ruim no topo. E agora?</b></summary>
+<br>
+
+Diga ao Claude qual foi e por quê. O agente só reconhece os requisitos que estão no seu perfil, então quase sempre basta acrescentar o que faltava.
+</details>
+
+<details>
+<summary><b>O computador precisa ficar ligado?</b></summary>
+<br>
+
+Só para as buscas agendadas, com o aplicativo do Claude aberto. Se preferir, peça uma busca quando quiser.
+</details>
 
 ## Para quem programa
+
+<details>
+<summary><b>Comandos e organização das pastas</b></summary>
+<br>
 
 ```
 pip install -r requirements.txt
@@ -83,4 +187,16 @@ python agente/rodar.py           # busca, dá nota e grava a planilha
 python agente/testes/todos.py    # testes, sem internet
 ```
 
-Há três perfis inventados em `agente/exemplos/`. Para experimentar, copie um deles para `agente/perfil.json`.
+| Pasta ou arquivo | O que tem |
+|---|---|
+| `CLAUDE.md` | O que o Claude lê primeiro ao abrir a pasta |
+| `.claude/skills/configurar` | O roteiro da conversa e a explicação do perfil |
+| `.claude/skills/buscar` | Os passos de uma busca completa |
+| `agente/` | Os programas: coleta, nota, planilha e avisos |
+| `agente/exemplos/` | Três perfis inventados: enfermagem, marketing e desenvolvimento |
+| `agente/testes/` | Testes, que rodam em Windows, Mac e Linux a cada mudança |
+
+Para experimentar sem a conversa, copie um dos exemplos para `agente/perfil.json`. A única biblioteca usada é a `openpyxl`, que grava a planilha.
+</details>
+
+Achou um erro ou tem uma ideia? [Abra uma issue](https://github.com/rtdiogo/agente-de-vagas/issues). Não coloque nela o seu currículo, o seu perfil nem a chave do Telegram.
