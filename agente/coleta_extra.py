@@ -9,7 +9,6 @@ import collections
 import json
 import re
 import sys
-import threading
 import time
 import urllib.error
 import urllib.parse
@@ -19,9 +18,11 @@ from coleta import baixar
 from coleta_mundo import PERIODOS, ler_uf, vaga
 from perfil import _apelido, area_do_titulo, com_termo, padrao, titulo_plano
 
-MAX_PAGINAS = 15  # anúncios novos abertos por busca; os que sobrarem entram na rodada seguinte
-PAUSA = 0.5
-ROBOS, TRAVAS = {}, collections.defaultdict(threading.Lock)  # uma página por vez em cada site
+# Anúncios novos abertos por busca e por site em cada rodada; os que sobrarem entram na seguinte.
+MAX_POR_BUSCA, MAX_POR_SITE = 6, 24
+PAUSA = 3  # segundos entre páginas; mais rápido que isso, há site que bloqueia
+ROBOS, ABERTAS = {}, collections.Counter()
+RECUSOU = set()  # sites que pediram para parar: não são mais chamados nesta rodada
 CONTRATO = {"INTERN": "estágio", "TEMPORARY": "temporário"}
 BRASIL = {"br", "bra", "brasil", "brazil"}
 
@@ -60,7 +61,7 @@ def abrir(url):
             ROBOS[origem] = regras(baixar(origem + "/robots.txt", 2))
         except urllib.error.HTTPError as erro:
             if erro.code not in (404, 410):  # sem o arquivo, o site não pôs regras; outro erro é dúvida, e na dúvida não abre
-                raise PermissionError(f"não deu para ler as regras do site para robôs (erro {erro.code})") from None
+                raise
             ROBOS[origem] = []
     if not permitido(url, ROBOS[origem]):
         raise PermissionError("o site não permite robôs neste endereço")
@@ -177,27 +178,34 @@ def buscar(alvo, desde, nome, serve, conhecidas, conta=None):
     Página sem JobPosting costuma ser uma lista ("Vagas de analista em Recife"), e não uma vaga: fica de fora.
     """
     conta = collections.Counter() if conta is None else conta
-    with TRAVAS[nome]:
+    if nome in RECUSOU:
+        raise RuntimeError("o site pediu para parar; esta busca fica para a próxima rodada")
+    try:
         urls, vagas = candidatos(abrir(alvo), alvo, serve), []
-        conta["links"] = len(urls)
-        for url in urls:
-            if url not in conhecidas:
-                if conta["abertas"] >= MAX_PAGINAS:
-                    continue
-                conta["abertas"] += 1
-                try:
-                    x = next(anuncios(abrir(url)), None)
-                except PermissionError:
-                    conta["proibidas"] += 1
-                    continue
-                except urllib.error.HTTPError as erro:
-                    if erro.code in (403, 429):  # o site pediu para parar
-                        raise
-                    continue
-                conhecidas[url] = ler_anuncio(nome, url, x) if x and x.get("title") else None
-            if conhecidas[url]:
-                vagas.append(conhecidas[url])
-        return vagas
+    except urllib.error.HTTPError as erro:
+        if erro.code in (403, 429):
+            RECUSOU.add(nome)
+        raise
+    conta["links"] = len(urls)
+    for url in urls:
+        if url not in conhecidas:
+            if nome in RECUSOU or conta["abertas"] >= MAX_POR_BUSCA or ABERTAS[nome] >= MAX_POR_SITE:
+                continue
+            conta["abertas"] += 1
+            ABERTAS[nome] += 1
+            try:
+                x = next(anuncios(abrir(url)), None)
+            except PermissionError:
+                conta["proibidas"] += 1
+                continue
+            except urllib.error.HTTPError as erro:
+                if erro.code in (403, 429):  # pediu para parar: fica o que já foi lido
+                    RECUSOU.add(nome)
+                continue
+            conhecidas[url] = ler_anuncio(nome, url, x) if x and x.get("title") else None
+        if conhecidas[url]:
+            vagas.append(conhecidas[url])
+    return vagas
 
 
 def tarefas(b, perfil, pasta_dados):
@@ -215,18 +223,20 @@ def tarefas(b, perfil, pasta_dados):
 
 def testar(endereco, termo):
     """Diz se dá para buscar sozinho no site ou se é melhor deixar o link para a pessoa abrir."""
-    global MAX_PAGINAS
-    MAX_PAGINAS, conta, alvo = 4, collections.Counter(), com_termo(endereco, termo)
+    conta, alvo = collections.Counter(abertas=MAX_POR_BUSCA - 4), com_termo(endereco, termo)  # abre só 4 anúncios
     print(f"Endereço: {alvo}")
     try:
         vagas = buscar(alvo, None, "teste", lambda t: bool(padrao([termo]).search(titulo_plano(t))), {}, conta)
-    except (PermissionError, urllib.error.URLError, TimeoutError, ConnectionError, ValueError) as erro:
+    except (urllib.error.URLError, TimeoutError, ConnectionError) as erro:  # inclui 403 e 429, que muitas vezes são só pressa
+        print(f"O site recusou agora ({erro}). Isso não quer dizer que não dá: espere 2 minutos e teste de novo, um endereço por vez. Se repetir, use \"automatico\": false.")
+        return False
+    except (PermissionError, ValueError) as erro:
         print(f"NÃO dá para ler sozinho: {erro}.\nUse \"automatico\": false, que deixa o link pronto para a pessoa abrir.")
         return False
     for v in vagas:
         print(f"  {v['titulo'][:60]} | {v['empresa'][:30] or 'empresa não informada'} | {v['cidade'] or v['modalidade'] or 'local não informado'} | publicada {v['publicada']} | texto com {len(v['texto'])} letras")
     if vagas:
-        print(f"DÁ para ler sozinho: {conta['links']} links com \"{termo}\", {len(vagas)} de {conta['abertas']} páginas abertas eram vagas.")
+        print(f"DÁ para ler sozinho: {conta['links']} links com \"{termo}\", {len(vagas)} de {conta['abertas'] - MAX_POR_BUSCA + 4} páginas abertas eram vagas.")
     elif not conta["links"]:
         print(f"Nenhum link com \"{termo}\". Confira no navegador se há vagas com esse nome. Se houver, o site monta a lista de um jeito que o agente não lê: use \"automatico\": false.")
     else:

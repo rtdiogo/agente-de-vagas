@@ -17,11 +17,11 @@ O programa lê as respostas do registro da sessão; não copie textos à mão. S
 
 ## 2. Coleta e nota
 
-`python agente/rodar.py`, com tempo limite de 5 minutos.
+`python agente/rodar.py`, com tempo limite de 8 minutos.
 
 - Se nenhum site responder, espere 1 minuto e tente mais uma vez.
 - Se só alguns falharem, siga em frente: as vagas anteriores deles são mantidas, e insistir piora o bloqueio.
-- Se um site de `sites.outros` com `automatico: true` trouxer 0 vagas, diga isso no resumo. Se acontecer de novo, sugira refazer o teste da skill `configurar`: o site pode ter mudado.
+- Se um site de `sites.outros` recusar (erro 403 ou 429, ou "pediu para parar"), diga no resumo e sugira passar para `automatico: false`. Se trouxer 0 vagas sem erro, sugira refazer o teste da skill `configurar`: o site pode ter mudado.
 - Se a planilha estiver aberta no Excel, vá para o passo 5.
 
 ## 3. Empresas novas

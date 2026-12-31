@@ -82,7 +82,7 @@ Há três perfis inventados e completos em `agente/exemplos/`: enfermagem, marke
 ```
 
 - `{busca}` vira cada palavra-chave e cada item de `buscas`. Com `"em_ingles": true`, vira cada item de `buscas_em_ingles`. Sem `{busca}`, a página é aberta uma vez por rodada.
-- `automatico: true` só depois que `python agente/coleta_extra.py testar "ENDEREÇO" "cargo"` disser que dá. Lê a primeira página de resultados e abre até 15 anúncios novos por busca, um de cada vez; os outros ficam para a rodada seguinte. Prefira até 3 sites assim.
+- `automatico: true` só depois que `python agente/coleta_extra.py testar "ENDEREÇO" "cargo"` disser que dá. Lê a primeira página de resultados e abre até 6 anúncios novos por busca e 24 por site, com 3 segundos entre páginas; os outros ficam para a rodada seguinte. Se o site recusar, o agente para na hora e só volta na próxima rodada. Prefira até 3 sites assim.
 - `automatico: false`, ou sem o campo: o agente não entra no site. Os links prontos saem na aba "Fontes" da planilha e no fim da rodada.
 - `nome` não pode repetir um site que o agente já usa.
 

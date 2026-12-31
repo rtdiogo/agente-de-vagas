@@ -84,12 +84,13 @@ Opções: **Só esses**, **Tenho sites para acrescentar** e **Me sugira alguns**
 Para cada site que ela quiser:
 
 1. **Já coberto?** Diga e não acrescente. Página de empresa na Gupy (`empresa.gupy.io`) já vem na busca da Gupy. Página no Greenhouse vai em `sites.greenhouse`, só com o nome.
-2. **Ache o endereço da busca.** Abra o site, procure um dos cargos e troque o cargo por `{busca}` no endereço. Ex.: `https://www.exemplo.com.br/vagas-de-{busca}` ou `https://www.exemplo.com.br/vagas?q={busca}`. Se der para pôr a cidade, use um endereço por cidade. Na página de uma empresa, que mostra tudo, não precisa de `{busca}`.
-3. **Teste:** `python agente/coleta_extra.py testar "ENDEREÇO" "cargo"`, com um cargo que tenha vagas no site. O programa respeita as regras do site para robôs.
+2. **Ache o endereço da busca.** Abra o site, procure um dos cargos e troque o cargo por `{busca}` no endereço. Ex.: `https://www.exemplo.com.br/vagas-de-{busca}` ou `https://www.exemplo.com.br/vagas?q={busca}`. Se der para pôr a cidade, use um endereço por cidade, até umas 15 buscas por site (cargos vezes cidades). Na página de uma empresa, que mostra tudo, não precisa de `{busca}`.
+3. **Teste:** `python agente/coleta_extra.py testar "ENDEREÇO" "cargo"`, com um cargo que tenha vagas no site. Teste um endereço por vez: vários juntos fazem o site recusar. O programa respeita as regras do site para robôs.
 4. **Grave em `sites.outros`:**
    - Deu para ler sozinho: `"automatico": true`. Antes, veja os termos de uso; se proibirem coleta automática, vale o caso abaixo.
    - Não deu, exige login ou proíbe robôs: `"automatico": false`. O link da busca fica pronto na aba "Fontes" da planilha.
-5. **Conte o resultado** em uma linha por site: "este eu busco sozinho" ou "este não deixa, então deixo o link pronto para você abrir". Nunca peça a senha de um site nem tente contornar o bloqueio.
+5. **Confirme na primeira busca** (etapa 8). O teste abre só 4 anúncios, e há site que aceita poucos e recusa o volume de uma rodada. Se a saída disser que ele recusou (erro 403 ou 429) ou "pediu para parar", passe para `"automatico": false` e avise a pessoa. Não tente de novo com outro ritmo ou endereço.
+6. **Conte o resultado** em uma linha por site: "este eu consigo ler e confirmo na primeira busca" ou "este não deixa, então deixo o link pronto para você abrir". Nunca peça a senha de um site nem tente contornar o bloqueio.
 
 ## Etapa 5: salário e empresa
 

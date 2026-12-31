@@ -29,6 +29,9 @@ conferir("o que a pessoa quer soma e aparece", v["nota"] >= boa["nota"] and "esc
 v = da(vaga(texto=""), empresas=BOA)
 conferir("anúncio sem texto pede conferência", any("não mostra os requisitos" in r for r in v["ressalvas"]))
 
+empresa = lambda t: da(vaga(titulo=t, empresa="Confidencial"))["empresa"]
+conferir("o que está entre parênteses só vale como empresa se parecer uma", empresa("Enfermeiro (Hospital Modelo)") == "Hospital Modelo" and empresa("Enfermeiro (PcD)") == empresa("Enfermeiro (Home Office)") == "Não informada")
+
 # ---------- Nível ----------
 nivel = lambda t, p, a=0: nota.ler_nivel(t, p["_"]["areas"][a], p)[0]
 conferir("nível acima do limite cai para baixa", da(vaga(titulo="Gerente de Enfermagem"), empresas=BOA)["prioridade"] == "Baixa")
@@ -54,6 +57,9 @@ conferir("salário abaixo do piso vira ressalva", any("abaixo do piso" in r for 
 conferir("salário acima do piso soma", da(vaga(salario=6000), empresas=BOA)["partes"][4] == 7)
 conferir("lê o salário do texto, sem confundir com vale", nota.ler_salario(vaga(texto="Salário: R$ 5.200,00 por mês. Vale alimentação de R$ 1.100,00 por mês.")) == 5200)
 conferir("lê modalidade do texto", nota.ler_modalidade(vaga(modalidade=None, texto="Modelo de trabalho: 100% remoto.")) == "home office" and nota.ler_modalidade(vaga(modalidade=None, texto="Modelo remoto 3x por semana.")) == "híbrido")
+marcada = lambda texto, **k: nota.ler_modalidade(vaga(modalidade="home office", texto=texto, **k))
+conferir("vaga marcada como home office vale como híbrida quando o anúncio diz", marcada("Modelo de trabalho: Híbrido.") == "híbrido" and marcada("Modalidade: presencial") == "presencial")
+conferir("sem o anúncio dizer, vale o que o site marcou", marcada("Encontros presenciais uma vez por ano.") == marcada("Modelo de trabalho: híbrido ou remoto.") == marcada("Modelo de trabalho: Híbrido.", cidade="") == "home office")
 conferir("PJ sai para quem só quer CLT", fora(vaga(contratos=["Autônomo / PJ"])) == "Contrato que você não busca: PJ" and fora(vaga(tipo="vacancy_legal_entity")) is not None)
 conferir("PJ fica para quem aceita", fora(vaga(titulo="Social Media", contratos=["PJ"]), MKT) is None)
 conferir("estágio só para quem busca", fora(vaga(titulo="Estágio em Enfermagem")) is not None and fora(vaga(titulo="Estágio em Marketing", tipo="vacancy_type_internship"), MKT) is None)

@@ -73,6 +73,36 @@ conferir("cidade não informada fica vazia", ce.ler_anuncio("X", "https://a.com/
 conferir("anúncio em inglês conta como vaga de fora", ce.ler_anuncio("X", "https://a.com/1", dict(ANUNCIO, title="Nurse", description="You will work with our team and the patients in the hospital. Requirements: experience with intensive care and fluent English for the role."))["mundo"])
 conferir("anúncio incompleto não derruba a leitura", ce.ler_anuncio("X", "https://a.com/1", {"title": "Enfermeiro", "baseSalary": "a combinar", "jobLocation": "Recife", "hiringOrganization": "Hospital"})["empresa"] == "Hospital")
 
+# ---------- Limites ----------
+muitos = "".join(f'<a href="/v/{n}">Enfermeiro</a>' for n in range(20))
+SITE |= {"https://www.ramo.com.br/muitas": muitos, "https://www.ramo.com.br/outras": muitos, **{f"https://www.ramo.com.br/v/{n}": pagina(ANUNCIO) for n in range(20)}}
+lidas = {}
+conferir("abre poucos anúncios por busca e deixa o resto para depois", len(ce.buscar("https://www.ramo.com.br/muitas", None, "Limite", serve, lidas)) == ce.MAX_POR_BUSCA
+         and len(ce.buscar("https://www.ramo.com.br/outras", None, "Limite", serve, lidas)) == 2 * ce.MAX_POR_BUSCA)
+ce.ABERTAS["Limite"] = ce.MAX_POR_SITE
+abertas.clear()
+conferir("para no limite do site, sem perder o que já leu", len(ce.buscar("https://www.ramo.com.br/muitas", None, "Limite", serve, lidas)) == 2 * ce.MAX_POR_BUSCA and len(abertas) == 1)
+
+
+def cheio(url, tentativas=3):
+    if url.endswith("/v/2"):
+        abertas.append(url)
+        raise urllib.error.HTTPError(url, 403, "pare", {}, None)
+    return baixar(url)
+
+
+ce.baixar = cheio
+abertas.clear()
+parcial = ce.buscar("https://www.ramo.com.br/muitas", None, "Bravo", serve, {})
+conferir("se o site recusa no meio, para na hora e fica com o que leu", len(parcial) == 2 and abertas[-1].endswith("/v/2"))
+abertas.clear()
+try:
+    ce.buscar("https://www.ramo.com.br/outras", None, "Bravo", serve, {})
+    conferir("depois da recusa, não insiste nesta rodada", False)
+except RuntimeError as erro:
+    conferir("depois da recusa, não insiste nesta rodada", "próxima rodada" in str(erro) and not abertas)
+ce.baixar = baixar
+
 with tempfile.TemporaryDirectory() as tmp:
     pasta = pathlib.Path(tmp)
     (pasta / "coleta.json").write_text(json.dumps(dict(vagas=vagas)), encoding="utf-8")
@@ -94,6 +124,8 @@ def testar(*a):
 conferir("o teste reconhece site que dá para ler", testar("https://www.ramo.com.br/vagas-de-{busca}", "enfermeiro")[0] and "DÁ para" in testar("https://www.ramo.com.br/vagas-de-{busca}", "enfermeiro")[1])
 r = testar("https://fechado.com/busca?q={busca}", "enfermeiro")
 conferir("o teste recusa site que proíbe robôs", not r[0] and "não permite robôs" in r[1] and "false" in r[1])
+r = testar("https://nao-existe.com/x", "enfermeiro")
+conferir("recusa passageira pede para tentar de novo, sem descartar o site", not r[0] and "teste de novo" in r[1] and "NÃO dá" not in r[1])
 r = testar("https://semdados.com/x", "enfermeiro")
 conferir("o teste recusa site sem dados que o agente leia", not r[0] and "formato padrão" in r[1])
 fim()

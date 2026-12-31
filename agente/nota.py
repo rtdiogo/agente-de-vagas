@@ -54,6 +54,8 @@ CARREIRA = [(3, r"plano de carreira|carreira em y|trilha[s]? de (carreira|cargo|
 AGREGADORES = {"jobbol", "bebee", "talent.com", "jooble", "netvagas", "empregos.com.br", "trabalha brasil", "bne", "catho", "infojobs", "gi group", "randstad", "michael page", "robert half", "jobgether",
                "pagina de carreira", "pagina de carreiras", "confidencial", "empresa confidencial", "nao informado", "nao informada"}
 
+MODELO_DITO = re.compile(r"\b(?:modelo|modalidade|regime|formato)(?: de (?:trabalho|atua[çc][ãa]o|contrata[çc][ãa]o))?\s*[:\-–]\s*(h[íi]brid[oa]|presencial)\b(?![^.\n]{0,40}(?:remot|home))", I)
+NAO_E_EMPRESA = re.compile(r"\bpcds?\b|defici[êe]ncia|home ?office|remot[oa]|h[íi]brid|presencial|\bclt\b|\bpj\b|j[úu]nior|\bpleno\b|s[êe]nior|tempor[áa]ri|efetiv|est[áa]gi|\bvagas?\b|afirmativa", I)
 # "Specialist" em inglês é cargo comum, então não conta como especialista. "Expert" e "coordinator" também variam demais.
 NIVEL_NO_TITULO = {"assistente": r"\b(auxiliar|assistente|ajudante|assistant|clerk)\b", "junior": r"\b(jr|junior|entry[- ]level)\b", "pleno": r"\b(pl|pleno|mid|mid[- ]level|ii)\b", "senior": r"\b(sr|senior|iii)\b",
                    "especialista": r"\b(especialista|principal|staff)\b", "lideranca": r"\b(coordenador\w*|supervisor\w*|lider\w*|lead|leader|encarregad\w*)\b",
@@ -148,6 +150,10 @@ def ler_nivel(titulo, area, perfil):
 
 def ler_modalidade(v):
     t, tit = v["texto"], v["titulo"]
+    # Há site que marca home office em vaga híbrida. Se o anúncio diz o modelo com todas as letras, vale o anúncio.
+    dito = MODELO_DITO.search(t) if v["modalidade"] == "home office" and v["cidade"] and not re.search(r"home ?office|remot", tit, I) else None
+    if dito:
+        return "híbrido" if sem_acento(dito[1]).startswith("hibrid") else "presencial"
     if v["modalidade"] == "home office" or re.search(r"home ?office|100% remot|\bremot[oa]\b", tit, I):
         return "home office"
     if re.search(r"h[íi]brid", tit, I):
@@ -230,7 +236,7 @@ def achar_empresa(v, empresas):
     """Descobre quem contrata por trás de agregadores e casa com o cadastro de empresas."""
     nome = re.sub(r"^(novas oportunidades (na|no)|encontre aqui uma vaga n[ao]|trabalhe (com a|com o|na|no|conosco)|vem pr[oa] time|vagas?|carreiras?|oportunidades? de vagas?( -)?)\s+|[!#]+", "", v["empresa"], flags=I).strip()
     if sem_acento(nome) in AGREGADORES or not nome:
-        m = re.findall(r"\(([^()]{3,40})\)", v["titulo"])
+        m = [x for x in re.findall(r"\(([^()]{3,40})\)", v["titulo"]) if not NAO_E_EMPRESA.search(x)]
         nome = m[-1].strip() if m else ("Jobgether" if sem_acento(nome) == "jobgether" else "")
     alvo = sem_acento(nome)
     for e in empresas:

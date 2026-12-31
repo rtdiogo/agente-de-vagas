@@ -154,7 +154,11 @@ def coletar(perfil, pasta_dados, hoje):
     with cf.ThreadPoolExecutor(4) as ex, cf.ThreadPoolExecutor(2) as ex_solides, cf.ThreadPoolExecutor(6) as ex_mundo:
         futuros = {ex.submit(busca_gupy, a, desde): ("Gupy", a) for a in b.get("Gupy", [])}
         futuros |= {ex_solides.submit(busca_solides, a, desde): ("Sólides", a) for a in b.get("Sólides", [])}
-        futuros |= {ex_mundo.submit(f, a, desde): (fonte, a) for fonte, f, a in coleta_mundo.tarefas(b, perfil) + coleta_extra.tarefas(b, perfil, pasta_dados)}
+        futuros |= {ex_mundo.submit(f, a, desde): (fonte, a) for fonte, f, a in coleta_mundo.tarefas(b, perfil)}
+        # Cada site acrescentado tem a sua fila, com uma página por vez.
+        extras = coleta_extra.tarefas(b, perfil, pasta_dados)
+        filas = {fonte: cf.ThreadPoolExecutor(1) for fonte, _, _ in extras}
+        futuros |= {filas[fonte].submit(f, a, desde): (fonte, a) for fonte, f, a in extras}
         ex_mundo.submit(coleta_mundo.cambio, pasta_dados)
         for fut in cf.as_completed(futuros):
             fonte, alvo = futuros[fut]
