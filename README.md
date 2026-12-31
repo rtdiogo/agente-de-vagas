@@ -33,7 +33,7 @@ Ele serve para **qualquer área**: na primeira vez, o Claude conversa com você,
   <br><sub>Algumas colunas da planilha, com vagas e empresas inventadas.</sub>
 </p>
 
-**Um aviso no Telegram quando surge uma vaga muito boa.** É opcional. A partir de 85 pontos, ela chega com destaque e fica fixada na conversa.
+**Um aviso no Telegram quando surge uma vaga muito boa.** É opcional, e [leva poucos passos](#avisos-no-telegram). A partir de 85 pontos, ela chega com destaque e fica fixada na conversa.
 
 <p align="center">
   <img src="docs/imagens/alerta.png" alt="Mensagem no Telegram: vaga excepcional, 96 pontos, Enfermeiro(a) de UTI Adulto, em Recife, com salário e motivo" width="420">
@@ -91,7 +91,26 @@ No fim, ele faz a primeira busca, mostra 10 vagas e ajusta a nota com a sua opin
 | `acrescente a palavra-chave analista fiscal` | Passa a buscar esse título também |
 | `acrescente este site: (link)` | Testa o site e passa a buscar nele, ou deixa o link pronto para você abrir |
 | `agende para as 8h e as 18h` | Busca sozinho, com o computador ligado e o Claude aberto |
-| `quero avisos no Telegram` | Explica como criar o bot e ligar |
+| `quero avisos no Telegram` | Explica como criar o bot e ligar, como na seção abaixo |
+
+### Avisos no Telegram
+
+É opcional. Você cria o seu próprio bot, de graça, e só você recebe os avisos dele. Faça isto depois da conversa inicial:
+
+1. No Telegram, abra o [@BotFather](https://t.me/BotFather), que é o bot oficial para criar bots, toque em **Iniciar** e envie `/newbot`.
+2. Escolha um nome e um usuário terminado em `bot`, como `vagas_da_ana_bot`.
+3. O BotFather manda uma chave. Copie e não mostre a ninguém, nem ao Claude: quem tem a chave controla o bot.
+4. Abra o terminal na pasta do projeto. No Windows 11, clique com o botão direito dentro da pasta e escolha **Abrir no Terminal**.
+5. Rode o comando abaixo. No Mac e no Linux, troque `python` por `python3`.
+
+   ```
+   python agente/avisar.py configurar
+   ```
+
+6. No Windows, aperte Enter, e ele pega a chave que você copiou. No Mac e no Linux, cole a chave e aperte Enter; ela não aparece na tela.
+7. Abra o link que ele mostrar e toque em **Iniciar**, em até 5 minutos. Quando chegar a mensagem "Pronto!", está ligado.
+
+O bot só envia avisos, não responde a mensagens. Chegam as vagas de 75 pontos ou mais, até 5 por busca, então é normal ele ficar quieto nos primeiros dias. Para desligar, rode `python agente/avisar.py esquecer`.
 
 ## Como a nota é calculada
 
