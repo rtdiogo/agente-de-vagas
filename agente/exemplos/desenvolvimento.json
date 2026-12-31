@@ -1,0 +1,29 @@
+{
+  "resumo": "Perfil inventado. Desenvolvimento back-end em Python, só de casa, no Brasil ou em dólar.",
+  "areas": [
+    {"nome": "Back-end", "pontos": 10, "titulos": ["back end", "backend", "python", "desenvolvedor* python"], "titulos_se_combinar": ["desenvolvedor*", "software engineer", "engenheir* de software", "full stack", "fullstack"],
+     "evitar_titulos": ["front end", "frontend", "mobile", "sales", "QA"], "buscas": ["desenvolvedor python", "desenvolvedor back end", "engenheiro de software"], "buscas_em_ingles": ["python developer", "backend engineer"]}
+  ],
+  "niveis": {"de": "pleno", "ate": "senior"},
+  "anos_de_experiencia": 6,
+  "habilidades": {
+    "Python": {"tenho": 1, "termos": ["python"]},
+    "Django ou FastAPI": {"tenho": 1, "termos": ["django", "fastapi", "flask"]},
+    "SQL": {"tenho": 1, "termos": ["sql", "postgres*", "mysql"]},
+    "APIs": {"tenho": 1, "termos": ["api", "apis", "rest", "restful", "graphql"]},
+    "Docker": {"tenho": 1, "termos": ["docker", "containers"]},
+    "AWS": {"tenho": 0.7, "termos": ["aws", "amazon web services"]},
+    "Testes": {"tenho": 1, "termos": ["pytest", "testes automatizados", "unit test*", "automated test*"]},
+    "Kubernetes": {"tenho": 0.3, "termos": ["kubernetes", "k8s"]},
+    "Java": {"tenho": 0, "decisiva": true, "termos": ["java", "spring boot"]},
+    "C# e .NET": {"tenho": 0, "decisiva": true, "termos": ["c#", ".net"]},
+    "Go": {"tenho": 0, "decisiva": true, "termos": ["golang"]},
+    "React": {"tenho": 0.2, "termos": ["react", "typescript"]}
+  },
+  "idiomas": {"ingles": 1},
+  "contratos": ["CLT", "PJ"],
+  "pj_em_moeda_estrangeira": true,
+  "home_office": {"aceita": true, "pontos": 10, "piso": 9000},
+  "vagas_de_fora": true,
+  "empresa_ideal": "Empresa de produto, com time de tecnologia próprio"
+}

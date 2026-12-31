@@ -1,0 +1,15 @@
+# Tudo o que é seu fica só no seu computador. Não tire estas linhas.
+/agente/perfil.json
+/agente/empresas.json
+/agente/revisoes.json
+/agente/dados/
+/curriculo/
+*.pdf
+*.docx
+*.xlsx
+.claude/settings.local.json
+
+__pycache__/
+*.pyc
+*.tmp
+.venv/

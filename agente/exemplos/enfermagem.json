@@ -1,0 +1,32 @@
+{
+  "resumo": "Perfil inventado. Enfermagem hospitalar no Recife, presencial, com 4 anos de UTI.",
+  "areas": [
+    {"nome": "Enfermagem", "pontos": 9, "titulos": ["enfermeir*", "enfermagem"], "evitar_titulos": ["tecnic*", "auxiliar", "docente", "professor*"], "buscas": ["enfermeiro", "enfermeiro uti"]},
+    {"nome": "Auditoria em saúde", "pontos": 8, "titulos": ["auditor* de enfermagem", "enfermeir* auditor*", "auditor* de contas medicas"], "titulos_se_combinar": ["analista de contas medicas", "auditor* hospitalar"], "buscas": ["enfermeiro auditor", "contas médicas"]}
+  ],
+  "niveis": {"de": "pleno", "ate": "lideranca"},
+  "anos_de_experiencia": 4,
+  "habilidades": {
+    "UTI": {"tenho": 1, "termos": ["UTI", "terapia intensiva"]},
+    "Urgência e emergência": {"tenho": 0.7, "termos": ["urgencia", "emergencia", "pronto socorro", "pronto atendimento"]},
+    "Assistência ao paciente": {"tenho": 1, "termos": ["assistencia ao paciente", "cuidados de enfermagem", "assistencia de enfermagem"]},
+    "SAE e prontuário": {"tenho": 1, "termos": ["sistematizacao da assistencia", "SAE", "prontuario*", "evolucao de enfermagem"]},
+    "Liderança de equipe": {"tenho": 0.7, "termos": ["lideranca", "gestao de equipe", "supervisionar", "escala* de trabalho"]},
+    "Protocolos e segurança do paciente": {"tenho": 1, "termos": ["seguranca do paciente", "protocolos", "acreditacao", "ONA"]},
+    "COREN": {"tenho": 1, "decisiva": true, "termos": ["coren", "registro ativo"]},
+    "Pós-graduação": {"tenho": 1, "termos": ["pos graduacao", "especializacao"]},
+    "ACLS": {"tenho": 0, "termos": ["acls", "suporte avancado de vida"]},
+    "Centro cirúrgico": {"tenho": 0, "decisiva": true, "termos": ["centro cirurgico", "CME", "instrumentacao cirurgica"]},
+    "Obstetrícia": {"tenho": 0, "decisiva": true, "termos": ["obstetric*"]},
+    "Oncologia": {"tenho": 0.2, "termos": ["oncolog*", "quimioterap*"]},
+    "Auditoria de contas": {"tenho": 0.4, "termos": ["auditoria", "contas medicas", "glosa*", "faturamento hospitalar"]}
+  },
+  "preferencias": {"quero": {"escala 12x36": ["12x36", "12 x 36"]}, "evito": {"plantão noturno": ["plantao noturno", "periodo noturno", "turno da noite"]}},
+  "contratos": ["CLT"],
+  "home_office": {"aceita": true, "pontos": 9, "piso": 4000},
+  "locais": [
+    {"cidades": ["Recife", "Olinda", "Jaboatão dos Guararapes"], "uf": "PE", "pontos": {"presencial": 10, "híbrido": 10}, "piso": 4000},
+    {"cidades": ["João Pessoa"], "uf": "PB", "pontos": {"presencial": 5, "híbrido": 5}, "piso": 6000, "mudanca": true}
+  ],
+  "empresa_ideal": "Hospital de rede grande ou com acreditação"
+}

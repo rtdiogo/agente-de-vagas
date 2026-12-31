@@ -1,0 +1,24 @@
+{
+  "resumo": "Perfil inventado. Primeiro emprego formal em marketing digital, em Curitiba ou de casa.",
+  "areas": [
+    {"nome": "Marketing digital", "pontos": 10, "titulos": ["marketing", "midias sociais", "social media", "redes sociais"], "evitar_titulos": ["vendas", "vendedor*", "promotor*"], "buscas": ["marketing", "social media"]},
+    {"nome": "Conteúdo e redação", "pontos": 8, "titulos": ["redator*", "copywriter", "conteudo"], "buscas": ["redator", "conteúdo"]}
+  ],
+  "niveis": {"de": "estagio", "ate": "junior"},
+  "anos_de_experiencia": 1,
+  "habilidades": {
+    "Redes sociais": {"tenho": 1, "termos": ["redes sociais", "instagram", "tiktok", "social media"]},
+    "Redação": {"tenho": 1, "termos": ["redacao", "copywriting", "producao de conteudo", "textos"]},
+    "Canva": {"tenho": 1, "termos": ["canva"]},
+    "Google Analytics": {"tenho": 0.5, "termos": ["google analytics", "ga4"]},
+    "Tráfego pago": {"tenho": 0.3, "termos": ["trafego pago", "google ads", "meta ads", "midia paga"]},
+    "Photoshop e Illustrator": {"tenho": 0, "termos": ["photoshop", "illustrator", "pacote adobe"]},
+    "Edição de vídeo": {"tenho": 0, "termos": ["edicao de video*", "premiere", "after effects", "capcut"]},
+    "SEO": {"tenho": 0.5, "termos": ["seo"]},
+    "CNH": {"tenho": 0, "decisiva": true, "termos": ["CNH", "carteira de habilitacao"]}
+  },
+  "contratos": ["CLT", "estágio", "PJ"],
+  "home_office": {"aceita": true, "pontos": 10, "piso": 1500},
+  "locais": [{"cidades": ["Curitiba", "São José dos Pinhais"], "uf": "PR", "pontos": {"presencial": 8, "híbrido": 9}, "piso": 1500}],
+  "empresa_ideal": "Agência ou empresa que ensine quem está começando"
+}
