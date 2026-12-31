@@ -10,6 +10,7 @@ import pathlib
 import re
 import sys
 import unicodedata
+import urllib.parse
 
 AQUI = pathlib.Path(__file__).resolve().parent
 ARQUIVO = AQUI / "perfil.json"
@@ -26,6 +27,8 @@ NOTA = {"excepcional": 85, "alta": 75, "media": 60, "teto_com_ressalva": 74, "te
 PADRAO = {"evitar_titulos": [], "anos_de_experiencia": 0, "idiomas": {}, "preferencias": {}, "contratos": ["CLT"], "pj_em_moeda_estrangeira": False, "pcd": False,
           "locais": [], "vagas_de_fora": False, "empresa_ideal": "", "idade_maxima_dias": 60, "max_alertas_por_busca": 5, "copia": None, "sites": {}}
 MUITAS_BUSCAS = 150
+JA_COBERTOS = ["Gupy", "Sólides", "Indeed", "freehire", "Himalayas", "Jobgether", "Workable", "GetOnBoard", "Jobicy", "We Work Remotely", "HireLATAM", "Solvo Global", "Amazon", "Página da empresa"]
+NIVEL_NA_CHAVE = re.compile(r"\b(junior|jr|pleno|senior|sr)\b")
 
 
 def sem_acento(s):
@@ -78,6 +81,9 @@ def preparar(p):
     p["home_office"] = {"aceita": True, "pontos": 10, "piso": 0, **p.get("home_office", {})}
     p["locais"] = [dict(cidades=[], mudanca=False, piso=0, **{k: v for k, v in l.items() if k not in ("cidades", "mudanca", "piso", "pontos")}) | {k: l[k] for k in ("cidades", "mudanca", "piso") if k in l}
                    | {"pontos": {_modo(m): n for m, n in l["pontos"].items()}} for l in p["locais"]]
+    # A palavra-chave vale nos dois lados: é buscada nos sites e aceita no título. Sem isso, a vaga seria achada e descartada.
+    juntar = lambda chaves, outros: chaves + [x for x in outros if sem_acento(x) not in map(sem_acento, chaves)]
+    p["areas"] = [dict(a, palavras_chave=k, **{c: juntar(k, a.get(c, [])) for c in ("titulos", "buscas")}) for a in p["areas"] for k in [a.get("palavras_chave") or []]]
     p["_"] = dict(
         areas=[dict(a, _titulos=padrao(a["titulos"]), _talvez=padrao(a.get("titulos_se_combinar", [])), _evitar=padrao(a.get("evitar_titulos", []) + p["evitar_titulos"])) for a in p["areas"]],
         habilidades={n: padrao(h["termos"]) for n, h in p["habilidades"].items()},
@@ -120,12 +126,18 @@ def conferir(p):
         if not a.get("nome"):
             e.append("Há uma área sem \"nome\".")
         numero(f"{nome}, pontos", a.get("pontos", 10), 10)
-        termos(f"{nome}, titulos", a.get("titulos", []))
-        termos(f"{nome}, buscas", a.get("buscas", []))
+        chaves = a.get("palavras_chave") or []
+        termos(f"{nome}, palavras_chave", chaves, vazio=True)
+        termos(f"{nome}, titulos", a.get("titulos", []), vazio=bool(chaves))
+        termos(f"{nome}, buscas", a.get("buscas", []), vazio=bool(chaves))
         for c in ("titulos_se_combinar", "evitar_titulos", "buscas_em_ingles"):
             termos(f"{nome}, {c}", a.get(c, []), vazio=True)
-        if any("*" in b for b in a.get("buscas", []) + a.get("buscas_em_ingles", [])):
-            e.append(f"{nome}, buscas: escreva como digitaria no site, sem \"*\".")
+        for c in ("palavras_chave", "buscas", "buscas_em_ingles"):
+            if any(s in b for b in a.get(c) or [] for s in "*&"):
+                e.append(f"{nome}, {c}: escreva como digitaria no site, sem \"*\" e sem \"&\".")
+        com_nivel = [k for k in chaves if NIVEL_NA_CHAVE.search(sem_acento(k))]
+        if com_nivel:
+            e.append(f"{nome}, palavras_chave: tire o nível de {', '.join(map(repr, com_nivel))}. Ele vai em \"niveis\".")
         if a.get("nivel_ate") and a["nivel_ate"] not in NIVEIS:
             e.append(f"{nome}, nivel_ate: use um destes: {', '.join(NIVEIS)}.")
     if len({a.get("nome") for a in p["areas"]}) < len(p["areas"]):
@@ -177,6 +189,20 @@ def conferir(p):
     nota = {**NOTA, **p.get("nota", {})}
     if not nota["media"] < nota["alta"] <= nota["excepcional"] or nota["teto_com_ressalva"] >= nota["alta"]:
         e.append("nota: a ordem deve ser media < alta <= excepcional, com teto_com_ressalva abaixo de alta.")
+    vistos = {sem_acento(n) for n in JA_COBERTOS}
+    for s in p.get("sites", {}).get("outros", []):
+        nome, enderecos = (s.get("nome") or "").strip(), s.get("enderecos")
+        if not nome or sem_acento(nome) in vistos:
+            e.append(f"sites, outros: \"{nome}\" " + ("já está na busca ou na lista." if nome else "é um nome vazio."))
+        vistos.add(sem_acento(nome))
+        if not isinstance(enderecos, list) or not enderecos or not all(isinstance(x, str) and re.match(r"https://[^/\s]+\.[^/\s]+(/\S*)?$", x) for x in enderecos):
+            e.append(f"sites, outros, {nome}: \"enderecos\" precisa ser uma lista de endereços que começam com https://.")
+    if not e:  # só com as listas certas dá para cruzar uma com a outra
+        for a in p["areas"]:
+            evitar = padrao(a.get("evitar_titulos", []) + p.get("evitar_titulos", []))
+            barradas = [k for k in a.get("palavras_chave") or [] if evitar.search(titulo_plano(k))]
+            if barradas:
+                e.append(f"{a['nome']}, palavras_chave: {', '.join(map(repr, barradas))} nunca entraria, porque \"evitar_titulos\" tira esse título.")
     return e
 
 
@@ -190,10 +216,30 @@ def _apelido(s):
     return re.sub(r"[^a-z0-9]+", "-", sem_acento(s)).strip("-")
 
 
+def com_termo(endereco, termo):
+    """Põe o cargo no lugar de {busca}: com hífens no caminho e com "+" depois do "?"."""
+    caminho, sinal, consulta = endereco.partition("?")
+    return caminho.replace("{busca}", _apelido(termo)) + sinal + consulta.replace("{busca}", urllib.parse.quote_plus(termo))
+
+
+def _termos(p, campo):
+    return _unicos(b for a in p["areas"] for b in a.get(campo, []))
+
+
+def _enderecos(p, s):
+    """[(cargo, endereço)] de um site acrescentado. Endereço sem {busca}, como a página de uma empresa, é aberto uma vez só."""
+    termos = _termos(p, "buscas_em_ingles" if s.get("em_ingles") else "buscas")
+    return [(t, com_termo(x, t)) for x in s["enderecos"] for t in (termos if "{busca}" in x else ["todas as vagas"])]
+
+
+def para_abrir(p):
+    """[(site, cargo, endereço)] dos sites que o agente não pode ler: a pessoa abre com um clique."""
+    return [(s["nome"], t, x) for s in p["sites"].get("outros", []) if not s.get("automatico") for t, x in _enderecos(p, s)]
+
+
 def buscas(p):
     """Monta as buscas de cada site a partir das áreas, dos locais e do home office. Devolve {site: [alvos]}."""
-    pt = _unicos(b for a in p["areas"] for b in a["buscas"])
-    en = _unicos(b for a in p["areas"] for b in a.get("buscas_em_ingles", []))
+    pt, en = _termos(p, "buscas"), _termos(p, "buscas_em_ingles")
     casa, locais, sites = p["home_office"]["aceita"], p["locais"], p["sites"]
     cidades = _unicos((c, l["uf"]) for l in locais for c in l["cidades"])
     ufs = _unicos(l["uf"] for l in locais)
@@ -201,7 +247,8 @@ def buscas(p):
     grupos = lambda termos: [termos[i:i + 6] for i in range(0, len(termos), 6)]
     b = {
         "Gupy": [f"term={t}&state={ESTADOS[u]}" for t in pt for u in ufs] + [f"term={t}&workplaceTypes[]=remote" for t in pt if casa],
-        "Sólides": [f"{_apelido(c)}-{u.lower()}/{_apelido(t)}" for t in pt for c, u in cidades] + [f"todos/{_apelido(t)}" for t in pt if casa or any(not l["cidades"] for l in locais)],
+        "Sólides": [f"{_apelido(c)}-{u.lower()}/{_apelido(t)}" for t in pt for c, u in cidades] + [f"{l['uf'].lower()}/{_apelido(t)}" for t in pt for l in locais if not l["cidades"]]
+                   + [f"remoto/{_apelido(t)}" for t in pt if casa],
         "freehire": [f"q={entre_aspas(g)}&q_fields=title&countries=br&work_mode=remote" for g in grupos(_unicos(pt + en)) if casa]
                     + [f"q={entre_aspas(g)}&q_fields=title&cities={','.join(c for c, _ in cidades)}" for g in grupos(pt) if cidades] + sites.get("freehire", []),
         "Indeed": [[t, f"{c}, {u}"] for t in pt for c, u in cidades] + [[t, ESTADOS[l["uf"]]] for t in pt for l in locais if not l["cidades"]] + [[t, "remote"] for t in pt if casa],
@@ -210,6 +257,7 @@ def buscas(p):
         b |= {"Himalayas": en, "Jobgether": en, "Workable": en, "GetOnBoard": en, "Jobicy": en, "We Work Remotely": sites.get("weworkremotely", []),
               "HireLATAM": ["hirelatam"], "Solvo Global": ["job-listing"]}
     b |= {"Amazon": sites.get("amazon", []), "Página da empresa": sites.get("greenhouse", [])}
+    b |= {s["nome"]: [x for _, x in _enderecos(p, s)] for s in sites.get("outros", []) if s.get("automatico")}
     return {k: v for k, v in b.items() if v}
 
 
@@ -248,7 +296,7 @@ def principal():
     falta = [n for n, h in p["habilidades"].items() if h["tenho"] <= 0.3]
     print("Perfil conferido, sem erros.")
     for a in p["areas"]:
-        print(f"  {a['nome']}: títulos {', '.join(a['titulos'])}")
+        print(f"  {a['nome']}: palavras-chave {', '.join(a['palavras_chave']) or 'nenhuma, só o currículo'}; títulos {', '.join(a['titulos'])}")
     print(f"  Níveis: de {p['niveis']['de']} a {p['niveis']['ate']}. Contratos: {', '.join(p['contratos'])}.")
     print(f"  Habilidades: {len(tem)} que a pessoa tem, {len(falta)} que faltam ou são fracas.")
     if len(falta) < 3:
@@ -256,6 +304,8 @@ def principal():
     print(f"\nBuscas por rodada: {total}, mais {len(b.get('Indeed', []))} no Indeed, se o conector estiver ligado")
     for site, alvos in b.items():
         print(f"  {site} ({len(alvos)}): " + "; ".join(" em ".join(x) if isinstance(x, list) else x for x in alvos[:4]) + (" ..." if len(alvos) > 4 else ""))
+    for site, termo, endereco in para_abrir(p):
+        print(f"  Para a pessoa abrir, {site}, {termo}: {endereco}")
     if total > MUITAS_BUSCAS:
         print(f"  Aviso: são muitas buscas. Os sites podem bloquear. Tire termos parecidos até ficar abaixo de {MUITAS_BUSCAS}.")
 

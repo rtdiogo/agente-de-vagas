@@ -73,8 +73,10 @@ O Claude vai perguntar:
 |---|---|
 | **Currículo** | O arquivo em PDF ou Word, ou o texto. "Falta algo que não está nele?" |
 | **Ramo de trabalho** | Continuar no mesmo, mudar ou os dois? |
-| **Quais vagas** | Cargos que servem, cargos que não servem e o nível |
+| **Palavras-chave** | Quer buscar por títulos, como "analista fiscal" e "desenvolvedor python", ou só pelo currículo? Ele sugere alguns para você aceitar |
+| **Quais vagas** | Cargos que não servem e o nível |
 | **Tipos de vaga** | Home office ou presencial, cidades, CLT ou PJ, vagas de fora do Brasil |
+| **Outros sites** | Quer acrescentar um site do seu ramo ou a página de vagas de uma empresa? |
 | **Salário e empresa** | O mínimo que aceita e o tipo de empresa que procura |
 | **O que falta** | "As vagas costumam pedir CNH. Você tem?" |
 
@@ -86,6 +88,8 @@ No fim, ele faz a primeira busca, mostra 10 vagas e ajusta a nota com a sua opin
 |---|---|
 | `busque vagas` | Uma busca completa, de 2 a 10 minutos |
 | `quero mudar o que busco` | Refaz só a parte da conversa que mudou |
+| `acrescente a palavra-chave analista fiscal` | Passa a buscar esse título também |
+| `acrescente este site: (link)` | Testa o site e passa a buscar nele, ou deixa o link pronto para você abrir |
 | `agende para as 8h e as 18h` | Busca sozinho, com o computador ligado e o Claude aberto |
 | `quero avisos no Telegram` | Explica como criar o bot e ligar |
 
@@ -118,6 +122,7 @@ Requisito decisivo que falta, salário abaixo do mínimo ou cidade fora da sua l
 | **Brasil** | Gupy, Sólides, freehire (que reúne outros sites) e Indeed* |
 | **Fora do Brasil**, se você quiser | Himalayas, Jobgether, Workable, Jobicy, We Work Remotely, GetOnBoard, HireLATAM e Solvo Global |
 | **Páginas de empresas** | Amazon e as que usam o Greenhouse |
+| **Os seus** | Sites que você acrescentar. Se o site não aceitar robôs, como o LinkedIn, o link da busca fica pronto na planilha |
 
 \* Só com o conector do Indeed ligado no Claude.
 

@@ -9,6 +9,8 @@ from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
 from openpyxl.worksheet.datavalidation import DataValidation
 
+from perfil import para_abrir
+
 COLUNAS = [("Vaga", 42), ("Empresa", 24), ("Local", 24), ("Área", 18), ("Moeda", 13), ("Nota", 7), ("Prioridade", 11), ("Andamento", 13), ("Suas anotações", 30),
            ("Por que combina", 46), ("Ponto de atenção", 48), ("Ressalva", 32), ("Salário", 11), ("Faixa anunciada", 30), ("Publicada", 11), ("Prazo", 11),
            ("Empresa checada", 10), ("Aderência (35)", 10), ("Empresa (25)", 9), ("Carreira (15)", 9), ("Benefícios (8)", 10), ("Salário (7)", 8), ("Local (10)", 8),
@@ -157,6 +159,12 @@ def gravar(arquivo, vagas, fora, empresas, relatorio, hoje, perfil, copia=False)
     titulo(wr, "O que cada site trouxe", f"Rodada de {hoje:%d/%m/%Y}.")
     cabecalho(wr, 4, [("Fonte", 20), ("Vagas lidas", 11), ("Aplicáveis", 11), ("Altas", 9), ("Falhas", 9), ("Detalhe das falhas", 80)])
     linhas(wr, 5, [[f, r["vagas"], sum(v["fonte"] == f for v in vagas), sum(v["fonte"] == f and v["prioridade"] == "Alta" for v in vagas), len(r["falhas"]), "\n".join(r["falhas"])] for f, r in relatorio.items()], centro={2, 3, 4, 5})
+    links = para_abrir(perfil)
+    if links:
+        inicio = 7 + len(relatorio)
+        wr.cell(inicio, 1, "Para você abrir: sites que o agente não lê").font = fonte(bold=True)
+        for r, (site, termo, url) in enumerate(links, inicio + 1):
+            wr.cell(r, 1, f"{site}: {termo}").hyperlink, wr.cell(r, 1).font = url, fonte(color="1A5FA8", underline="single")
 
     # Grava ao lado e troca no fim: se algo falhar no meio, a planilha anterior continua inteira.
     novo = arquivo.with_name("~novo_" + arquivo.name)

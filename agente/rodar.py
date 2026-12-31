@@ -88,7 +88,7 @@ def juntar_repetidas(vagas):
     def texto(v):
         return textos.setdefault(v["id"], pf.sem_acento(v["texto"]))
 
-    for v in sorted(vagas, key=lambda v: (v["empresa"] == "Jobgether", PREFERE[v["fonte"]], v.get("origem") in REPASSA, bool(INGLES.keys() & set(chave(v)[0].split())), v["id"])):
+    for v in sorted(vagas, key=lambda v: (v["empresa"] == "Jobgether", PREFERE.get(v["fonte"], 5), v.get("origem") in REPASSA, bool(INGLES.keys() & set(chave(v)[0].split())), v["id"])):
         t, empresa, lugar = chave(v)
 
         def igual(u, tu):
@@ -231,6 +231,12 @@ def principal():
     for v in unicas[:15]:
         print(f"  {v['nota']} {v['prioridade']:<5} {v['titulo'][:58]} | {v['empresa'][:26]} | {v['cidade'] or v['modalidade']} | {'; '.join(v['ressalvas'])}")
     print("\nEmpresas a checar:", ", ".join(f"{e} ({p})" for e, (p, _, _) in sorted(checar.items(), key=lambda x: -x[1][0])) or "nenhuma")
+
+    links = pf.para_abrir(perfil)
+    if links:
+        print("\nPara abrir no navegador, porque o agente não lê estes sites:")
+        for site, termo, url in links:
+            print(f"  {site}, {termo}: {url}")
 
     if "--copia" in sys.argv and perfil["copia"]:
         print("\n" + copia.salvar(perfil["copia"], DADOS, consulta, lambda destino: planilha.gravar(destino, unicas, fora, empresas, relatorio, hoje, perfil, copia=True), dt.datetime.now()))

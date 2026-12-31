@@ -16,10 +16,11 @@ Há três perfis inventados e completos em `agente/exemplos/`: enfermagem, marke
 |---|---|
 | `nome` | Aparece na planilha. Com duas áreas ou mais, cada uma ganha uma aba |
 | `pontos` | De 0 a 10, quanto a pessoa quer esta área. A preferida fica com 9 ou 10 |
-| `titulos` | Palavras que, no título da vaga, bastam para ela entrar |
+| `palavras_chave` | Opcional. Cargos que a pessoa escolheu, como ela digitaria: `["analista fiscal", "analista tributário"]`. Cada um é buscado nos sites **e** basta no título para a vaga entrar; não repita em `titulos` nem em `buscas`. Sem `*`, sem `&` e sem nível. `[]` quer dizer que ela preferiu só o currículo |
+| `titulos` | Palavras que, no título da vaga, bastam para ela entrar. Com `palavras_chave`, servem para as variações: `desenvolvedora python`, `escrita fiscal` |
 | `titulos_se_combinar` | Títulos amplos demais, como "analista" ou "desenvolvedor*". Só entram se o texto citar ao menos 3 habilidades que a pessoa tem |
 | `evitar_titulos` | Palavras que tiram a vaga da área, mesmo com o título certo |
-| `buscas` | O que digitar nos sites brasileiros. De 2 a 5 por área; escreva como a pessoa digitaria, sem `*` |
+| `buscas` | O que mais digitar nos sites brasileiros. Sem `palavras_chave`, de 2 a 5 por área; com elas, pode ficar vazio. Escreva como a pessoa digitaria, sem `*` e sem `&` |
 | `buscas_em_ingles` | O mesmo para os sites de fora. Só é usado com `vagas_de_fora` |
 | `nivel_ate` | Só se o limite desta área for diferente do geral. Ex.: pleno na área nova, sênior na atual |
 
@@ -59,7 +60,7 @@ Há três perfis inventados e completos em `agente/exemplos/`: enfermagem, marke
 | `max_alertas_por_busca` | 5 | Limite de mensagens no Telegram |
 | `nota` | 85, 75 e 60 | Cortes: `{"excepcional": 85, "alta": 75, "media": 60}` |
 | `copia` | `null` | `{"pasta": "C:/Users/.../Vagas", "a_partir_das": 17, "guardar_dias": 10}` |
-| `sites` | `{}` | Buscas extras: `greenhouse` (nome da empresa em boards.greenhouse.io/NOME), `weworkremotely` (categoria do site, como `remote-programming-jobs`), `amazon` (termos), `freehire` (consulta pronta) |
+| `sites` | `{}` | Buscas extras: `greenhouse` (nome da empresa em boards.greenhouse.io/NOME), `weworkremotely` (categoria do site, como `remote-programming-jobs`), `amazon` (termos), `freehire` (consulta pronta) e `outros` (sites que a pessoa acrescentou, ver abaixo) |
 
 ### Locais
 
@@ -71,6 +72,20 @@ Há três perfis inventados e completos em `agente/exemplos/`: enfermagem, marke
 - `pontos` vai de 0 a 10. Use `null` para a modalidade que a pessoa não aceita ali.
 - `mudanca: true` faz a planilha lembrar que é preciso mudar de cidade.
 
+### Outros sites
+
+```json
+"sites": {"outros": [
+  {"nome": "Site do ramo", "enderecos": ["https://www.exemplo.com.br/vagas-de-{busca}"], "automatico": true},
+  {"nome": "LinkedIn", "enderecos": ["https://www.linkedin.com/jobs/search/?keywords={busca}&location=Brasil"], "automatico": false}
+]}
+```
+
+- `{busca}` vira cada palavra-chave e cada item de `buscas`. Com `"em_ingles": true`, vira cada item de `buscas_em_ingles`. Sem `{busca}`, a página é aberta uma vez por rodada.
+- `automatico: true` só depois que `python agente/coleta_extra.py testar "ENDEREÇO" "cargo"` disser que dá. Lê a primeira página de resultados e abre até 15 anúncios novos por busca, um de cada vez; os outros ficam para a rodada seguinte. Prefira até 3 sites assim.
+- `automatico: false`, ou sem o campo: o agente não entra no site. Os links prontos saem na aba "Fontes" da planilha e no fim da rodada.
+- `nome` não pode repetir um site que o agente já usa.
+
 ## Quantidade de buscas
 
-`python agente/perfil.py` mostra o total. Fique abaixo de 150 por rodada: muitas buscas seguidas fazem os sites bloquearem.
+`python agente/perfil.py` mostra o total. Fique abaixo de 150 por rodada: muitas buscas seguidas fazem os sites bloquearem. Cada palavra-chave é buscada em cada cidade e estado; se passar do limite, mostre à pessoa as mais parecidas entre si e pergunte qual tirar.

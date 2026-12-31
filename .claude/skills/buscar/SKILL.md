@@ -21,6 +21,7 @@ O programa lê as respostas do registro da sessão; não copie textos à mão. S
 
 - Se nenhum site responder, espere 1 minuto e tente mais uma vez.
 - Se só alguns falharem, siga em frente: as vagas anteriores deles são mantidas, e insistir piora o bloqueio.
+- Se um site de `sites.outros` com `automatico: true` trouxer 0 vagas, diga isso no resumo. Se acontecer de novo, sugira refazer o teste da skill `configurar`: o site pode ter mudado.
 - Se a planilha estiver aberta no Excel, vá para o passo 5.
 
 ## 3. Empresas novas
@@ -59,7 +60,7 @@ Rode uma única vez.
 
 ## 6. Resumo
 
-Em até 8 linhas: vagas novas, as melhores com o motivo, alertas enviados, empresas checadas e qualquer falha. Se nada mudou, diga em uma linha.
+Em até 8 linhas: vagas novas, as melhores com o motivo, alertas enviados, empresas checadas e qualquer falha. Se houver sites para a pessoa abrir, lembre que os links estão na aba "Fontes". Se nada mudou, diga em uma linha.
 
 ## Limites
 

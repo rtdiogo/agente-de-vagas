@@ -1,8 +1,8 @@
 {
   "resumo": "Perfil inventado. Desenvolvimento back-end em Python, só de casa, no Brasil ou em dólar.",
   "areas": [
-    {"nome": "Back-end", "pontos": 10, "titulos": ["back end", "backend", "python", "desenvolvedor* python"], "titulos_se_combinar": ["desenvolvedor*", "software engineer", "engenheir* de software", "full stack", "fullstack"],
-     "evitar_titulos": ["front end", "frontend", "mobile", "sales", "QA"], "buscas": ["desenvolvedor python", "desenvolvedor back end", "engenheiro de software"], "buscas_em_ingles": ["python developer", "backend engineer"]}
+    {"nome": "Back-end", "pontos": 10, "palavras_chave": ["desenvolvedor python", "desenvolvedor back end"], "titulos": ["back end", "backend", "python", "desenvolvedor* python"], "titulos_se_combinar": ["desenvolvedor*", "software engineer", "engenheir* de software", "full stack", "fullstack"],
+     "evitar_titulos": ["front end", "frontend", "mobile", "sales", "QA"], "buscas": ["engenheiro de software"], "buscas_em_ingles": ["python developer", "backend engineer"]}
   ],
   "niveis": {"de": "pleno", "ate": "senior"},
   "anos_de_experiencia": 6,
